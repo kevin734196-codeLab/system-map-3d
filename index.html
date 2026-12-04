@@ -254,7 +254,7 @@ const links = [
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x05060a, 0.0035);
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
-camera.position.set(0, 30, 160);
+camera.position.set(-15, 30, 235);
 
 const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
 renderer.setSize(innerWidth, innerHeight);
