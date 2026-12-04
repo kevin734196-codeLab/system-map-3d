@@ -254,7 +254,9 @@ const links = [
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x05060a, 0.0035);
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
-camera.position.set(-15, 30, 235);
+// ponytail: distance scaled by aspect so the wide graph still fits a portrait pane
+const camDist = () => 235 * Math.max(1, 1.7/camera.aspect);
+camera.position.set(-15, 30, camDist());
 
 const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
 renderer.setSize(innerWidth, innerHeight);
@@ -451,6 +453,7 @@ addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); labelRenderer.setSize(innerWidth,innerHeight);
   composer.setSize(innerWidth,innerHeight);
+  camHome.setZ(camDist());
 });
 
 // ===== control bar wiring =====
