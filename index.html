@@ -77,6 +77,7 @@
     <div class="row"><span class="dot" style="color:var(--c-hub);background:var(--c-hub)"></span> Core hub</div>
     <div class="row"><span class="dot" style="color:var(--c-layer);background:var(--c-layer)"></span> Hermes (orchestration)</div>
     <div class="row"><span class="dot" style="color:var(--c-tool);background:var(--c-tool)"></span> Obsidian (editor + vault)</div>
+    <div class="row"><span class="dot" style="color:var(--c-aios);background:var(--c-aios)"></span> AI-OS (agent operating system)</div>
   </div>
   <div class="legend section">
     <div class="row"><span class="dot" style="color:var(--c-hook);background:var(--c-hook)"></span> Lifecycle loop (5 hooks)</div>
@@ -118,7 +119,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const C = {
-  ok:'#a6e3a1', hook:'#f9e2af', unauth:'#fab387', fail:'#f38ba8', hub:'#89b4fa', root:'#cba6f7', role:'#74c7ec', graph:'#94e2d5', layer:'#eba0ac', task:'#b4befe', tool:'#d3a8e0', grep:'#f0c6c6'
+  ok:'#a6e3a1', hook:'#f9e2af', unauth:'#fab387', fail:'#f38ba8', hub:'#89b4fa', root:'#cba6f7', role:'#74c7ec', graph:'#94e2d5', layer:'#eba0ac', task:'#b4befe', tool:'#d3a8e0', grep:'#f0c6c6', aios:'#f5c2e7'
 };
 
 // nodes: id, label, group, status, pos, size, desc, meta
@@ -157,7 +158,7 @@ const nodes = [
 
   // plugins
   {id:'plugins', label:'Plugins', status:'hub', size:4.5, desc:'1 installed & enabled (caveman). 23 available but unauthenticated. Marketplaces: caveman (JuliusBrussee/caveman), claude-plugins-official.', meta:'Subsystem'},
-  {id:'p_caveman', label:'caveman ✓', status:'ok', size:3, desc:'caveman@caveman (655b7d9c) — installed & enabled. The only authenticated plugin.', meta:'Plugin · enabled'},
+  {id:'p_caveman', label:'3 installed ✓', status:'ok', size:3.2, desc:'caveman@caveman (655b7d9c), andrej-karpathy-skills@karpathy-skills (1.0.0), codex@openai-codex (1.0.4) — installed & enabled.', meta:'Plugins · enabled'},
   {id:'p_unauth', label:'23 unauth', status:'unauth', size:3.5, desc:'Available but NOT authenticated: Linear, Notion, Slack, Monday, ClickUp, MS365, Atlassian, Intercom, Pendo, Fireflies, Figma, Amplitude, Amplitude-EU, Datadog, DocuSign, Canva, Klaviyo, Supermetrics, Ahrefs, Hex, Close, Outreach, Apollo.', meta:'Plugins · OAuth pending'},
 
   // skills
@@ -190,6 +191,33 @@ const nodes = [
   {id:'gl_fix', label:'Fix comments', status:'grep', size:3, desc:'Fix all actionable comments. Skip non-actionable/informational. Resolve threads.', meta:'greploop · fix'},
   {id:'gl_push', label:'Push / reshelve', status:'grep', size:3, desc:'Push commits (or re-shelve CL). Re-trigger review on updated change.', meta:'greploop · push'},
   {id:'gl_score', label:'Score 5/5?', status:'grep', size:3.2, desc:'Gate: Greptile 5/5 confidence + zero unresolved comments. If not met, loop back to fix. Exit when clean.', meta:'greploop · gate'},
+
+  // AI-OS — standalone agent operating system at ~/Documents/ai-os
+  {id:'aios', label:'AI-OS', status:'aios', size:6, desc:'Agent operating system at /Users/kevintu/Documents/ai-os. 15 subsystems: agentos core, graph-dashboard, evidence, Workspaces, schemas, tools, scripts, tests, docs, input/output, Archives. Built from Odysseus patterns (reference-only, never copied).', meta:'System · ~/Documents/ai-os'},
+  {id:'ao_agentos', label:'agentos', status:'aios', size:4.5, desc:'Core package. 20 modules: agents, runtime, dispatcher_connector, mcp, connectors, contracts, models, migrations, health, backup, drafts, tests.', meta:'AI-OS · core package'},
+  {id:'ao_runtime', label:'runtime + dispatcher', status:'aios', size:3.4, desc:'agentos/runtime + dispatcher_connector. Executes agent turns, routes work. Dispatcher state + authority defined in shared AGENTS.md.', meta:'AI-OS · execution'},
+  {id:'ao_memory', label:'memory + knowledge', status:'aios', size:3.4, desc:'agentos/memory, knowledge, retrieval. Persistent agent state + RAG retrieval layer. Separate from cavemem.', meta:'AI-OS · state'},
+  {id:'ao_policy', label:'policy + identity', status:'aios', size:3.4, desc:'agentos/policy, identity, secret_provider, audit. Governance: who may act, with which secrets, logged where.', meta:'AI-OS · governance'},
+  {id:'ao_graphdash', label:'graph-dashboard', status:'aios', size:3.2, desc:'tools/graph-dashboard. Visual front end over graphify-out/ knowledge graph.', meta:'AI-OS · tooling'},
+  {id:'ao_evidence', label:'evidence', status:'aios', size:3, desc:'evidence/. Release-acceptance artifacts — verified counts, commit pins, test node IDs. Audited by airgap-acceptance-auditor.', meta:'AI-OS · evidence'},
+  {id:'ao_workspaces', label:'Workspaces', status:'aios', size:3, desc:'Workspaces/ + Archives/. Per-project agent workspaces; archived runs.', meta:'AI-OS · workspaces'},
+  {id:'ao_schemas', label:'schemas + scripts', status:'aios', size:3, desc:'schemas/ contracts + scripts/ automation. Shapes every agentos payload.', meta:'AI-OS · contracts'},
+
+  // subagent fleet
+  {id:'agents', label:'Subagents', status:'task', size:4.2, desc:'Agent fleet: cavecrew (investigator / builder / reviewer), codex-rescue, task-agent, airgap trio (acceptance-auditor, evidence-drafter, secret-scanner), Explore, Plan.', meta:'Subsystem · 11 agents'},
+
+  // gstack suite
+  {id:'gstack', label:'gstack suite', status:'ok', size:4, desc:'~50 skills in ~/.claude/skills: ship, review, qa, browse, benchmark, design-consultation/html/shotgun, plan-*-review, ios-*, investigate, health, spec, retro, land-and-deploy, guard/freeze/careful.', meta:'Skills · gstack'},
+
+  // behaviour modes (hook-driven)
+  {id:'modes', label:'Behaviour modes', status:'hook', size:3.6, desc:'SessionStart hooks inject persistent output modes: caveman (full), ponytail (lazy/YAGNI ladder), i-have-adhd (action-first shaping). Stack on every response.', meta:'Hooks · output style'},
+
+  // newer MCP servers
+  {id:'mcp_office', label:'Office MCP', status:'ok', size:3, desc:'Word + PowerPoint + PDF Tools MCP servers. Create/edit/export docx, pptx, pdf; fill forms, sign, extract.', meta:'MCP · documents'},
+  {id:'mcp_figma', label:'Figma MCP', status:'ok', size:3, desc:'Figma MCP: design context, variable defs, screenshots, Code Connect maps, shaders, generative plugins.', meta:'MCP · design'},
+  {id:'mcp_computer', label:'computer-use', status:'ok', size:3.2, desc:'Desktop control MCP. app_* tools act on one granted app (background control); full-screen control only on request. Tiered: browsers read-only, IDEs click-only.', meta:'MCP · desktop'},
+  {id:'mcp_chrome', label:'Chrome MCPs', status:'ok', size:3, desc:'claude-in-chrome + Control Chrome. DOM-aware browsing, tab control, page text, network/console reads.', meta:'MCP · browser'},
+  {id:'mcp_sched', label:'scheduled-tasks', status:'ok', size:2.8, desc:'Cron-style scheduled agent runs. Create/list/update/run routines.', meta:'MCP · scheduling'},
 ];
 
 const links = [
@@ -209,6 +237,17 @@ const links = [
   ['cc','r_goal'],
   ['s_graphify','g_ingest'],
   ['s_review','gl_review'],
+  // AI-OS
+  ['ws','aios'],['hermes','aios'],
+  ['aios','ao_agentos'],['aios','ao_graphdash'],['aios','ao_evidence'],['aios','ao_workspaces'],['aios','ao_schemas'],
+  ['ao_agentos','ao_runtime'],['ao_agentos','ao_memory'],['ao_agentos','ao_policy'],
+  ['ao_graphdash','g_out'],
+  // subagents + skills + modes
+  ['hermes','agents'],['cc','agents'],
+  ['skills','gstack'],
+  ['hooks','modes'],
+  // newer MCP servers
+  ['cc','mcp_office'],['cc','mcp_figma'],['cc','mcp_computer'],['cc','mcp_chrome'],['cc','mcp_sched'],
 ];
 
 // ---- scene ----
@@ -275,6 +314,14 @@ function place(){
     g_ingest:[95,-20,30], g_extract:[115,-30,50], g_out:[105,-10,65], g_query:[90,-5,45],
     t_queue:[35,55,-30], t_spawn:[60,70,-25], t_run:[75,60,-45], t_result:[50,48,-55],
     gl_review:[110,5,15], gl_fix:[130,-5,30], gl_push:[125,15,45], gl_score:[108,20,35],
+    aios:[-105,5,-45], ao_agentos:[-135,0,-60], ao_runtime:[-160,10,-50],
+    ao_memory:[-158,-12,-70], ao_policy:[-140,18,-82], ao_graphdash:[-95,-18,-70],
+    ao_evidence:[-118,25,-28], ao_workspaces:[-85,20,-62], ao_schemas:[-120,-20,-30],
+    agents:[-55,0,-48],
+    gstack:[62,-72,72],
+    modes:[-95,60,8],
+    mcp_office:[-30,-78,-40], mcp_figma:[-55,-72,-55], mcp_computer:[-8,-70,-58],
+    mcp_chrome:[-42,-85,-20], mcp_sched:[-18,-60,-70],
   };
   nodes.forEach(n=>{
     const c = centers[n.id] || [(Math.random()-.5)*120,(Math.random()-.5)*80,(Math.random()-.5)*120];
@@ -385,7 +432,7 @@ function pick(e){
   const hit = raycaster.intersectObjects(meshes,false);
   if(hit.length){
     const n = hit[0].object.userData;
-    const labelMap = {root:'ROOT',hub:'CORE HUB',ok:'OK',hook:'HOOK-BASED',unauth:'UNAUTH',fail:'FAIL',layer:'LAYER',role:'REASONING',graph:'GRAPHIFY',task:'TASK',tool:'TOOL',grep:'GREPLOOP'};
+    const labelMap = {root:'ROOT',hub:'CORE HUB',ok:'OK',hook:'HOOK-BASED',unauth:'UNAUTH',fail:'FAIL',layer:'LAYER',role:'REASONING',graph:'GRAPHIFY',task:'TASK',tool:'TOOL',grep:'GREPLOOP',aios:'AI-OS'};
     const colMap = C;
     document.getElementById('iname').textContent = n.label;
     const tag = document.getElementById('itag');
