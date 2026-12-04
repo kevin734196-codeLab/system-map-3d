@@ -458,13 +458,17 @@ addEventListener('resize',()=>{
 // ponytail: derive framing from node positions, no magic distance to retune when nodes are added
 const bounds = new THREE.Box3().setFromPoints(nodes.map(n=>n.pos));
 const graphCenter = bounds.getCenter(new THREE.Vector3());
-const graphRadius = bounds.getSize(new THREE.Vector3()).length()/2;
+const graphSize = bounds.getSize(new THREE.Vector3());
 function fitView(){
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const hFov = 2*Math.atan(Math.tan(vFov/2)*camera.aspect);
-  const dist = (graphRadius*1.15)/Math.sin(Math.min(vFov,hFov)/2);
+  // distance that puts width and height just inside the frustum, plus half the depth
+  const dist = Math.max(
+    (graphSize.x/2)/Math.tan(hFov/2),
+    (graphSize.y/2)/Math.tan(vFov/2)
+  )*1.05 + graphSize.z/2;
   controls.target.copy(graphCenter);
-  camera.position.set(graphCenter.x, graphCenter.y+dist*0.18, graphCenter.z+dist);
+  camera.position.set(graphCenter.x, graphCenter.y+dist*0.12, graphCenter.z+dist);
   camera.updateProjectionMatrix();
 }
 fitView();
