@@ -254,9 +254,7 @@ const links = [
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x05060a, 0.0035);
 const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
-// ponytail: distance scaled by aspect so the wide graph still fits a portrait pane
-const camDist = () => 235 * Math.max(1, 1.7/camera.aspect);
-camera.position.set(-15, 30, camDist());
+camera.position.set(0, 30, 235); // replaced by fitView() once node positions exist
 
 const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
 renderer.setSize(innerWidth, innerHeight);
@@ -453,8 +451,23 @@ addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); labelRenderer.setSize(innerWidth,innerHeight);
   composer.setSize(innerWidth,innerHeight);
-  camHome.setZ(camDist());
+  fitView(); camHome.copy(camera.position);
 });
+
+// ===== fit camera to the actual graph bounds =====
+// ponytail: derive framing from node positions, no magic distance to retune when nodes are added
+const bounds = new THREE.Box3().setFromPoints(nodes.map(n=>n.pos));
+const graphCenter = bounds.getCenter(new THREE.Vector3());
+const graphRadius = bounds.getSize(new THREE.Vector3()).length()/2;
+function fitView(){
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const hFov = 2*Math.atan(Math.tan(vFov/2)*camera.aspect);
+  const dist = (graphRadius*1.15)/Math.sin(Math.min(vFov,hFov)/2);
+  controls.target.copy(graphCenter);
+  camera.position.set(graphCenter.x, graphCenter.y+dist*0.18, graphCenter.z+dist);
+  camera.updateProjectionMatrix();
+}
+fitView();
 
 // ===== control bar wiring =====
 const camHome = camera.position.clone();
@@ -477,7 +490,7 @@ bRot.onclick = ()=>{
   bRot.textContent = (controls.autoRotate?'⏸':'▶') + ' Rotate';
 };
 document.getElementById('b-reset').onclick = ()=>{
-  camera.position.copy(camHome); controls.target.set(0,0,0);
+  fitView();
   controls.autoRotate = true; bRot.setAttribute('aria-pressed','true'); bRot.textContent='⏸ Rotate';
   document.getElementById('info').style.display='none';
 };
